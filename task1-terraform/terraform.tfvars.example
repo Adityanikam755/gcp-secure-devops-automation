@@ -1,0 +1,6 @@
+# Name: [Friend's Name]
+# Contact: [Friend's Email/LinkedIn]
+
+project_id  = "habot-test-project"
+region      = "asia-south1"
+bucket_name = "d0-raw-landing-test-bucket"
