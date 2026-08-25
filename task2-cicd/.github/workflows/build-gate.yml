@@ -1,0 +1,74 @@
+# Name: [Friend's Name]
+# Contact: [Friend's Email/LinkedIn]
+
+name: Build Gate Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  django-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install Linting Tools
+        run: pip install flake8 black
+
+      - name: Run Flake8
+        run: flake8 .
+
+      - name: Run Black
+        run: black --check .
+
+  react-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install eslint
+
+      - name: Run ESLint
+        run: npx eslint .
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    needs: [django-lint, react-lint]
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install detect-secrets
+        run: pip install detect-secrets
+
+      - name: Scan for secrets
+        run: detect-secrets scan
+      
+      - name: Secret Scan Quarantine
+        if: failure()
+        run: |
+          echo "[QUARANTINE TRIGGERED] Hardcoded credential detected. Commit blocked."
+          exit 1
